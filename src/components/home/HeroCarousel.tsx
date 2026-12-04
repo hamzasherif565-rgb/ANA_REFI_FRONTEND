@@ -6,6 +6,7 @@ import { backend } from "@/integrations/api/client";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { listingImageUrls } from "@/lib/listings";
 
 const FALLBACK = [
   "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg",
@@ -32,12 +33,13 @@ export function HeroCarousel() {
         .order("created_at", { ascending: false })
         .limit(6);
       return (data ?? [])
-        .filter((r) => (r.images ?? []).length > 0)
-        .map((r) => ({
-          id: r.id,
-          image: r.images[0]!,
-          title: (locale === "en" ? r.title_en : null) ?? r.title,
-          location: r.location ?? "Egypt",
+        .map((row) => ({ row, image: listingImageUrls(row)[0] }))
+        .filter((item) => !!item.image)
+        .map(({ row, image }) => ({
+          id: row.id,
+          image: image!,
+          title: (locale === "en" ? row.title_en : null) ?? row.title,
+          location: row.location ?? "Egypt",
         }));
     },
   });

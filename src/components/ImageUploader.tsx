@@ -10,11 +10,13 @@ export function ImageUploader({
   onChange,
   userId,
   max = 6,
+  min = 1,
 }: {
   value: string[];
   onChange: (urls: string[]) => void;
   userId: string;
   max?: number;
+  min?: number;
 }) {
   const { locale } = useI18n();
   const [uploading, setUploading] = useState(false);
@@ -84,7 +86,7 @@ export function ImageUploader({
         onChange={(e) => handleFiles(e.target.files)}
       />
       <p className="mt-2 text-xs text-muted-foreground">
-        {locale === "ar" ? `حتى ${max} صور` : `Up to ${max} images`}
+        {locale === "ar" ? `من ${min} إلى ${max} صور` : `Upload ${min}–${max} images`}
       </p>
     </div>
   );

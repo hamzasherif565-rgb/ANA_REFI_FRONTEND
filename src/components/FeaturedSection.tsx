@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { backend } from "@/integrations/api/client";
 import type { Tables } from "@/integrations/api/types";
 import { useI18n } from "@/lib/i18n";
+import { listingImageUrls } from "@/lib/listings";
 import { Star, MapPin, Sparkles } from "lucide-react";
 
 export function FeaturedSection() {
@@ -38,7 +39,8 @@ export function FeaturedSection() {
         {items.map((l) => {
           const title = locale === "en" ? (l.title_en ?? l.title) : l.title;
           const image =
-            l.images?.[0] ?? "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
+            listingImageUrls(l)[0] ??
+            "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
           return (
             <Link
               key={l.id}

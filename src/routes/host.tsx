@@ -394,6 +394,23 @@ function HostPage() {
                   <p className="truncate text-xs text-muted-foreground">
                     {l.location} · {l.category}
                   </p>
+                  {l.type === "stay" && (
+                    <div className="mt-1 space-y-1 text-xs">
+                      <p className="font-semibold text-muted-foreground">
+                        AI review: {l.ai_verification_status ?? "not_submitted"}
+                      </p>
+                      {l.ai_verification_report?.summary && (
+                        <p className="line-clamp-2 text-destructive">
+                          {l.ai_verification_report.summary}
+                        </p>
+                      )}
+                      {l.ai_verification_report?.issues?.map((issue, index) => (
+                        <p key={`${l.id}-issue-${index}`} className="text-muted-foreground">
+                          {issue.severity}: {issue.problem} {issue.fix && `— Fix: ${issue.fix}`}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                   <p className="mt-1 text-sm font-semibold text-primary">
                     {Number(l.price).toLocaleString()} EGP
                   </p>
@@ -794,6 +811,13 @@ function ListingFormModal({
   const [capacity, setCapacity] = useState<number>(row?.capacity ?? 1);
   const [location, setLocation] = useState(row?.location ?? "");
   const [category, setCategory] = useState(row?.category ?? "");
+  const [city, setCity] = useState(row?.city ?? "");
+  const [address, setAddress] = useState(row?.address ?? row?.location ?? "");
+  const [bedrooms, setBedrooms] = useState<number>(row?.bedrooms ?? 1);
+  const [bathrooms, setBathrooms] = useState<number>(row?.bathrooms ?? 1);
+  const [areaM2, setAreaM2] = useState<number>(row?.area_m2 ?? 1);
+  const [propertyType, setPropertyType] = useState(row?.property_type ?? row?.category ?? "");
+  const [amenities, setAmenities] = useState((row?.amenities ?? []).join(", "));
   const [images, setImages] = useState<string[]>(row?.images ?? []);
   const [startsAt, setStartsAt] = useState<string>(row?.starts_at?.slice(0, 16) ?? "");
   const [endsAt, setEndsAt] = useState<string>(row?.ends_at?.slice(0, 16) ?? "");
@@ -801,8 +825,21 @@ function ListingFormModal({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (images.length === 0) {
-      toast.error(locale === "ar" ? "أضف صورة واحدة على الأقل" : "Add at least one image");
+    if (images.length < (kind === "stay" ? 5 : 1)) {
+      toast.error(
+        kind === "stay"
+          ? "Add at least 5 property images"
+          : locale === "ar"
+            ? "أضف صورة واحدة على الأقل"
+            : "Add at least one image",
+      );
+      return;
+    }
+    if (
+      kind === "stay" &&
+      (!city.trim() || !address.trim() || !description.trim() || !propertyType.trim())
+    ) {
+      toast.error("Complete the city, address, property type, and description for AI review.");
       return;
     }
     setSaving(true);
@@ -817,6 +854,20 @@ function ListingFormModal({
       capacity,
       location,
       category,
+      ...(kind === "stay"
+        ? {
+            city,
+            address,
+            bedrooms,
+            bathrooms,
+            area_m2: areaM2,
+            property_type: propertyType,
+            amenities: amenities
+              .split(",")
+              .map((item) => item.trim())
+              .filter(Boolean),
+          }
+        : {}),
       images,
       starts_at: kind === "competition" && startsAt ? new Date(startsAt).toISOString() : null,
       ends_at: kind === "competition" && endsAt ? new Date(endsAt).toISOString() : null,
@@ -827,8 +878,18 @@ function ListingFormModal({
       : backend.resource("listings").insert(payload);
     const { error } = await q;
     setSaving(false);
-    if (error) return toast.error(error.message);
-    toast.success(locale === "ar" ? "تم الحفظ" : "Saved");
+    if (error) {
+      toast.error(error.message);
+      if (kind === "stay" && error.status === 502) onSaved();
+      return;
+    }
+    toast.success(
+      kind === "stay"
+        ? "Saved and submitted for AI verification"
+        : locale === "ar"
+          ? "تم الحفظ"
+          : "Saved",
+    );
     onSaved();
   }
 
@@ -877,6 +938,72 @@ function ListingFormModal({
               <Input value={titleEn} onChange={(e) => setTitleEn(e.target.value)} maxLength={120} />
             </div>
           </div>
+          {kind === "stay" && (
+            <div className="space-y-3 rounded-xl border border-border p-4">
+              <p className="text-sm font-bold">Property details for AI verification</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label>City</Label>
+                  <Input value={city} onChange={(e) => setCity(e.target.value)} required />
+                </div>
+                <div>
+                  <Label>Full address</Label>
+                  <Input value={address} onChange={(e) => setAddress(e.target.value)} required />
+                </div>
+                <div>
+                  <Label>Property type</Label>
+                  <Input
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                    required
+                    placeholder="farm, ecolodge, chalet…"
+                  />
+                </div>
+                <div>
+                  <Label>Area (m²)</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={areaM2}
+                    onChange={(e) => setAreaM2(Number(e.target.value))}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label>Bedrooms</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={bedrooms}
+                    onChange={(e) => setBedrooms(Number(e.target.value))}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label>Bathrooms</Label>
+                  <Input
+                    type="number"
+                    min={0}
+                    value={bathrooms}
+                    onChange={(e) => setBathrooms(Number(e.target.value))}
+                    required
+                  />
+                </div>
+              </div>
+              <div>
+                <Label>Amenities (comma separated)</Label>
+                <Input
+                  value={amenities}
+                  onChange={(e) => setAmenities(e.target.value)}
+                  placeholder="pool, balcony, kitchen"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Upload at least five clear photos. After rejection, update the listing and save
+                again to resubmit it.
+              </p>
+            </div>
+          )}
           <div>
             <Label>{locale === "ar" ? "الوصف" : "Description"}</Label>
             <Textarea
@@ -971,7 +1098,12 @@ function ListingFormModal({
           <div>
             <Label>{locale === "ar" ? "الصور" : "Images"}</Label>
             <div className="mt-2">
-              <ImageUploader value={images} onChange={setImages} userId={userId} />
+              <ImageUploader
+                value={images}
+                onChange={setImages}
+                userId={userId}
+                min={kind === "stay" ? 5 : 1}
+              />
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">

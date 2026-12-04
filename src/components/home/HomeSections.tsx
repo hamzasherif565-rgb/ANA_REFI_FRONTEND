@@ -19,6 +19,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/lib/i18n";
+import { listingImageUrls } from "@/lib/listings";
 import { toast } from "sonner";
 
 function SectionHeader({
@@ -121,7 +122,7 @@ export function DestinationsSection() {
         if (!name) continue;
         const entry = map.get(name) ?? { name, count: 0, image: undefined };
         entry.count += 1;
-        entry.image ??= row.images?.[0];
+        entry.image ??= listingImageUrls(row)[0];
         map.set(name, entry);
       }
       return [...map.values()].sort((a, b) => b.count - a.count).slice(0, 6);

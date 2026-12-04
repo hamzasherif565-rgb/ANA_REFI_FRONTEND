@@ -26,6 +26,7 @@ import { cn } from "@/lib/utils";
 import { qk } from "@/lib/queryKeys";
 import { LocationMap } from "@/components/LocationMap";
 import { UserAvatar } from "@/components/UserAvatar";
+import { listingImageUrls } from "@/lib/listings";
 
 export const Route = createFileRoute("/listing/$id")({
   head: () => ({
@@ -130,8 +131,9 @@ function DetailPage() {
     );
   }
 
-  const images = row.images?.length
-    ? row.images
+  const rowImages = listingImageUrls(row);
+  const images = rowImages.length
+    ? rowImages
     : ["https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"];
   const title = locale === "en" ? (row.title_en ?? row.title) : row.title;
   const description = row.description ?? "";

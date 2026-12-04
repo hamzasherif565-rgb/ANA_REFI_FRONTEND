@@ -1,4 +1,21 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type PropertyAiReport = {
+  decision?: "approved" | "rejected";
+  confidence?: number;
+  summary?: string;
+  image_checks?: Array<{
+    index: number;
+    authentic: boolean;
+    matches_listing: boolean;
+    notes: string;
+  }>;
+  issues?: Array<{
+    field: string;
+    severity: "low" | "medium" | "high";
+    problem: string;
+    fix: string;
+  }>;
+};
 
 export type ApiDatabase = {
   public: {
@@ -303,6 +320,16 @@ export type ApiDatabase = {
       listings: {
         Row: {
           capacity: number | null;
+          city: string | null;
+          address: string | null;
+          bedrooms: number | null;
+          bathrooms: number | null;
+          area_m2: number | null;
+          property_type: string | null;
+          amenities: string[] | null;
+          ai_verification_status: string;
+          ai_verification_report: PropertyAiReport | null;
+          ai_verified_at: string | null;
           category: string | null;
           created_at: string;
           description: string | null;
@@ -324,6 +351,13 @@ export type ApiDatabase = {
         };
         Insert: {
           capacity?: number | null;
+          city?: string | null;
+          address?: string | null;
+          bedrooms?: number | null;
+          bathrooms?: number | null;
+          area_m2?: number | null;
+          property_type?: string | null;
+          amenities?: string[] | null;
           category?: string | null;
           created_at?: string;
           description?: string | null;
@@ -345,6 +379,13 @@ export type ApiDatabase = {
         };
         Update: {
           capacity?: number | null;
+          city?: string | null;
+          address?: string | null;
+          bedrooms?: number | null;
+          bathrooms?: number | null;
+          area_m2?: number | null;
+          property_type?: string | null;
+          amenities?: string[] | null;
           category?: string | null;
           created_at?: string;
           description?: string | null;

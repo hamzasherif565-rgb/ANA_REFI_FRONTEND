@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { qk } from "@/lib/queryKeys";
 import { api } from "@/integrations/api/client";
 import { toast } from "sonner";
+import { listingImageUrls } from "@/lib/listings";
 
 export const Route = createFileRoute("/payment/$bookingId")({
   head: () => ({
@@ -165,9 +166,9 @@ function PaymentPage() {
         {/* Summary */}
         <aside className="order-2 h-fit rounded-3xl border border-border bg-card p-5 shadow-card lg:order-1">
           <h2 className="text-lg font-black">{ar ? "ملخص الحجز" : "Booking summary"}</h2>
-          {item?.images?.[0] && (
+          {item && listingImageUrls(item)[0] && (
             <img
-              src={item.images[0]}
+              src={listingImageUrls(item)[0]}
               alt={title}
               className="mt-3 h-40 w-full rounded-2xl object-cover"
             />

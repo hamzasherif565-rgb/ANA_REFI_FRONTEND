@@ -59,10 +59,12 @@ export function ListingCard({
         >
           <Heart className={cn("h-4 w-4", favorite && "fill-current")} />
         </button>
-        <span className="order-1 flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-soft backdrop-blur">
-          <Star className="h-3 w-3 fill-warning text-warning" />
-          {l.rating.toFixed(1)}
-        </span>
+        {l.rating !== null && l.rating > 0 && (
+          <span className="order-1 flex items-center gap-1 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold shadow-soft backdrop-blur">
+            <Star className="h-3 w-3 fill-warning text-warning" />
+            {l.rating.toFixed(1)}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-4 pt-2">

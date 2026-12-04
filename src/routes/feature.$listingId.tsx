@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { listingImageUrls } from "@/lib/listings";
 import { qk } from "@/lib/queryKeys";
 import { api } from "@/integrations/api/client";
 
@@ -175,9 +176,9 @@ function FeaturePaymentPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <aside className="order-2 h-fit rounded-3xl border border-border bg-card p-5 shadow-card lg:order-1">
           <h2 className="text-lg font-black">{ar ? "ملخص الطلب" : "Request summary"}</h2>
-          {listing.images?.[0] && (
+          {listingImageUrls(listing)[0] && (
             <img
-              src={listing.images[0]}
+              src={listingImageUrls(listing)[0]}
               alt={title}
               className="mt-3 h-40 w-full rounded-2xl object-cover"
             />

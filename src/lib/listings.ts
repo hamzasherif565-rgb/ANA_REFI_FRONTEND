@@ -1,4 +1,10 @@
 import type { Tables } from "@/integrations/api/types";
+import { apiBaseUrl } from "@/integrations/api/client";
+
+type ListingApiRow = Tables<"listings"> & {
+  image_urls?: string[] | null;
+  average_rating?: number | string | null;
+};
 
 export type Listing = {
   id: string;
@@ -12,13 +18,29 @@ export type Listing = {
   price: number;
   unit: "night" | "person" | "item";
   image: string;
-  rating: number;
+  rating: number | null;
   tags: string[];
 };
 
 const FALLBACK_IMAGE = "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
 
-export function mapListingRow(r: Tables<"listings">): Listing {
+export function listingImageUrls(row: {
+  images?: string[] | null;
+  image_urls?: string[] | null;
+}): string[] {
+  const images = row.image_urls?.length ? row.image_urls : row.images;
+  const backendOrigin = new URL(apiBaseUrl).origin;
+
+  return (images ?? [])
+    .filter((url) => typeof url === "string" && url.trim())
+    .map((url) => {
+      if (/^(https?:)?\/\//i.test(url)) return url;
+      const path = url.replace(/^\/+/, "").replace(/^storage\//, "");
+      return new URL(`/storage/${path}`, backendOrigin).toString();
+    });
+}
+
+export function mapListingRow(r: ListingApiRow): Listing {
   const kind = (r.type as Listing["kind"]) ?? "stay";
   return {
     id: r.id,
@@ -31,8 +53,8 @@ export function mapListingRow(r: Tables<"listings">): Listing {
     location_en: r.location ?? "",
     price: Number(r.price),
     unit: kind === "stay" ? "night" : kind === "experience" ? "person" : "item",
-    image: r.images?.[0] ?? FALLBACK_IMAGE,
-    rating: 4.8,
+    image: listingImageUrls(r)[0] ?? FALLBACK_IMAGE,
+    rating: r.average_rating == null ? null : Number(r.average_rating),
     tags: [],
   };
 }

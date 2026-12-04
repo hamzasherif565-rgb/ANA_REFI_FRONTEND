@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Shield,
@@ -9,7 +10,7 @@ import {
   BadgeDollarSign,
   ClipboardCheck,
 } from "lucide-react";
-import { backend } from "@/integrations/api/client";
+import { api, backend } from "@/integrations/api/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import type { Tables } from "@/integrations/api/types";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const qc = useQueryClient();
   const { user, loading: userLoading } = useCurrentUser();
+  const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
 
   const { data: adminRoleData, isLoading: rolesLoading } = useQuery({
     queryKey: ["admin-role", user?.id ?? "anon"],
@@ -203,6 +205,20 @@ function AdminPage() {
     onError: (e) => toast.error((e as Error).message),
   });
 
+  const roleMutation = useMutation({
+    mutationFn: async ({ userId, role }: { userId: string; role: string }) =>
+      api.patch(`/admin/users/${userId}/roles`, { roles: [role] }),
+    onSuccess: async () => {
+      toast.success("User role updated");
+      setRoleDrafts({});
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: qk.profiles.all }),
+        backend.auth.currentSession(),
+      ]);
+    },
+    onError: (error) => toast.error((error as Error).message),
+  });
+
   const toggleFeatured = (l: Tables<"listings">) => featureMutation.mutate(l);
   const toggleBlock = (p: Tables<"profiles">) => blockMutation.mutate(p);
 
@@ -336,10 +352,26 @@ function AdminPage() {
                   <p className="text-xs capitalize text-muted-foreground">
                     {l.type} · {l.status}
                   </p>
+                  {l.type === "stay" && (
+                    <div className="mt-1 space-y-1 text-xs text-muted-foreground">
+                      <p>AI review: {l.ai_verification_status ?? "not_submitted"}</p>
+                      {l.ai_verification_report?.summary && (
+                        <p className="text-destructive">{l.ai_verification_report.summary}</p>
+                      )}
+                      {l.ai_verification_report?.issues?.map((issue, index) => (
+                        <p key={`${l.id}-ai-issue-${index}`}>
+                          {issue.severity}: {issue.problem} {issue.fix && `— Fix: ${issue.fix}`}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <Button
                   size="sm"
-                  disabled={moderationMutation.isPending}
+                  disabled={
+                    moderationMutation.isPending ||
+                    (l.type === "stay" && l.ai_verification_status !== "approved")
+                  }
                   onClick={() =>
                     moderationMutation.mutate({ table: "listings", id: l.id, status: "active" })
                   }
@@ -547,7 +579,20 @@ function AdminPage() {
                 <tr key={p.id} className="border-t border-border">
                   <td className="p-3 font-semibold">{p.display_name ?? "—"}</td>
                   <td className="p-3 text-muted-foreground">{phones[p.id] ?? "—"}</td>
-                  <td className="p-3 capitalize text-muted-foreground">{p.account_type}</td>
+                  <td className="p-3">
+                    <select
+                      aria-label={`Role for ${p.display_name ?? p.id}`}
+                      value={roleDrafts[p.id] ?? p.account_type ?? "traveler"}
+                      onChange={(event) =>
+                        setRoleDrafts((current) => ({ ...current, [p.id]: event.target.value }))
+                      }
+                      className="h-9 min-w-28 rounded-lg border border-input bg-background px-2 text-sm capitalize text-foreground"
+                    >
+                      <option value="traveler">Traveler</option>
+                      <option value="host">Host</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                  </td>
                   <td className="p-3">
                     {p.is_blocked ? (
                       <span className="rounded-full bg-destructive/15 px-2 py-1 text-xs font-bold text-destructive">
@@ -560,24 +605,43 @@ function AdminPage() {
                     )}
                   </td>
                   <td className="p-3 text-end">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="rounded-xl"
-                      onClick={() => toggleBlock(p)}
-                    >
-                      {p.is_blocked ? (
-                        <>
-                          <CheckCircle2 className="me-1 h-4 w-4" />
-                          Unblock
-                        </>
-                      ) : (
-                        <>
-                          <Ban className="me-1 h-4 w-4" />
-                          Block
-                        </>
-                      )}
-                    </Button>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-xl"
+                        disabled={
+                          roleMutation.isPending ||
+                          (roleDrafts[p.id] ?? p.account_type ?? "traveler") === p.account_type
+                        }
+                        onClick={() =>
+                          roleMutation.mutate({
+                            userId: p.id,
+                            role: roleDrafts[p.id] ?? p.account_type ?? "traveler",
+                          })
+                        }
+                      >
+                        Save role
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="rounded-xl"
+                        onClick={() => toggleBlock(p)}
+                      >
+                        {p.is_blocked ? (
+                          <>
+                            <CheckCircle2 className="me-1 h-4 w-4" />
+                            Unblock
+                          </>
+                        ) : (
+                          <>
+                            <Ban className="me-1 h-4 w-4" />
+                            Block
+                          </>
+                        )}
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
