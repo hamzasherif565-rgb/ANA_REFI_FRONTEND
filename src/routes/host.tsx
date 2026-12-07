@@ -32,6 +32,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Tables } from "@/integrations/api/types";
 import { qk } from "@/lib/queryKeys";
 import { SignOutButton } from "@/components/SignOutButton";
+import { listingImageUrls } from "@/lib/listings";
 
 export const Route = createFileRoute("/host")({
   head: () => ({
@@ -382,10 +383,7 @@ function HostPage() {
                 className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-card"
               >
                 <img
-                  src={
-                    l.images?.[0] ??
-                    "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"
-                  }
+                  src={listingImageUrls(l)[0] ?? "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"}
                   alt=""
                   className="h-20 w-28 rounded-xl object-cover"
                 />
