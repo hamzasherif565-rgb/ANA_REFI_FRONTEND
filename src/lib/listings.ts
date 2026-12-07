@@ -34,8 +34,12 @@ export function listingImageUrls(row: {
   return (images ?? [])
     .filter((url) => typeof url === "string" && url.trim())
     .map((url) => {
-      if (/^(https?:)?\/\//i.test(url)) return url;
-      const path = url.replace(/^\/+/, "").replace(/^storage\//, "");
+      // Accept plain URLs and Markdown-wrapped URLs returned by legacy records.
+      const markdownLink = url.trim().match(/^\[[^\]]+\]\((https?:\/\/[^)]+)\)$/i);
+      const normalizedUrl = markdownLink?.[1] ?? url.trim();
+
+      if (/^(https?:)?\/\//i.test(normalizedUrl)) return normalizedUrl;
+      const path = normalizedUrl.replace(/^\/+/, "").replace(/^storage\//, "");
       return new URL(`/storage/${path}`, backendOrigin).toString();
     });
 }
