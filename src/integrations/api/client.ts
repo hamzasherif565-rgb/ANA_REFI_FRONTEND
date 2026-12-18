@@ -741,7 +741,7 @@ const uploadsClient = {
       async createSignedUrl(path: string, _expiresIn?: number) {
         const url =
           uploads.get(path) ??
-          (path.startsWith("http") ? path : `${baseUrl.replace(/\/api\/v1$/, "")}/storage/${path}`);
+          (path.startsWith("http") ? path : publicMediaUrl(path));
         return { data: { signedUrl: url }, error: null };
       },
       getPublicUrl(path: string) {
@@ -749,7 +749,7 @@ const uploadsClient = {
           data: {
             publicUrl: path.startsWith("http")
               ? path
-              : `${baseUrl.replace(/\/api\/v1$/, "")}/storage/${path}`,
+              : publicMediaUrl(path),
           },
         };
       },
