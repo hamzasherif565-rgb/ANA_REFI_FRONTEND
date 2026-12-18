@@ -24,14 +24,22 @@ export function ImageUploader({
 
   async function handleFiles(files: FileList | null) {
     if (!files || files.length === 0) return;
-    const room = max - value.length;
+    const room = Math.max(0, max - value.length);
     const list = Array.from(files).slice(0, room);
+    if (list.length < files.length) toast.error(`You can add up to ${max} images.`);
+    if (!list.length) return;
     setUploading(true);
     try {
       const urls: string[] = [];
-      for (const f of list) {
-        const url = await uploadListingImage(f, userId);
-        urls.push(url);
+      const results = await Promise.allSettled(
+        list.map((file) => uploadListingImage(file, userId)),
+      );
+      for (const result of results) {
+        if (result.status === "fulfilled") urls.push(result.value);
+        else
+          toast.error(
+            result.reason instanceof Error ? result.reason.message : "Image upload failed.",
+          );
       }
       onChange([...value, ...urls]);
     } catch (e) {
@@ -50,7 +58,14 @@ export function ImageUploader({
             key={i}
             className="relative aspect-square overflow-hidden rounded-xl border border-border"
           >
-            <img src={url} alt="" className="h-full w-full object-cover" />
+            <img
+              src={url}
+              alt=""
+              className="h-full w-full object-cover"
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+              }}
+            />
             <button
               type="button"
               onClick={() => onChange(value.filter((_, j) => j !== i))}
@@ -80,7 +95,7 @@ export function ImageUploader({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         multiple
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}

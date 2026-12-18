@@ -18,7 +18,7 @@ function isRecord(value: unknown): value is ApiRecord {
 }
 
 const baseUrl = (
-  import.meta.env.VITE_API_BASE_URL || "https://ana-refi-backend.ethiodeploy.xyz/api/v1"
+  import.meta.env.VITE_API_BASE_URL || "https://ana-refi-backend.ethiodeploy.app/api/v1"
 ).replace(/\/$/, "");
 const TOKEN_KEY = "ana-refi-api-token";
 const USER_KEY = "ana-refi-api-user";
@@ -727,6 +727,7 @@ const uploadsClient = {
             bucket === "identity-docs" ? "/uploads/identity-documents" : "/uploads/listing-images";
           const result = await request(endpoint, { method: "POST", body: form });
           const data = payload<{ path: string; url?: string }>(result);
+          if (!data?.path) throw new Error("Upload response did not include an image path.");
           if (data.url) uploads.set(data.path, data.url);
           return { data: { path: data.path }, error: null };
         } catch (error) {
@@ -734,23 +735,29 @@ const uploadsClient = {
         }
       },
       async createSignedUrl(path: string, _expiresIn?: number) {
-        const url =
-          uploads.get(path) ??
-          (path.startsWith("http") ? path : `${baseUrl.replace(/\/api\/v1$/, "")}/storage/${path}`);
+        const url = uploads.get(path) ?? publicStorageUrl(path);
         return { data: { signedUrl: url }, error: null };
       },
       getPublicUrl(path: string) {
         return {
           data: {
-            publicUrl: path.startsWith("http")
-              ? path
-              : `${baseUrl.replace(/\/api\/v1$/, "")}/storage/${path}`,
+            publicUrl: path.startsWith("http") ? path : publicStorageUrl(path),
           },
         };
       },
     };
   },
 };
+
+function publicStorageUrl(path: string): string {
+  if (/^(https?:)?\/\//i.test(path)) return path;
+  const backendOrigin = new URL(baseUrl).origin;
+  const cleanPath = path
+    .trim()
+    .replace(/^\/+/, "")
+    .replace(/^storage\//, "");
+  return new URL(`/storage/${cleanPath}`, backendOrigin).toString();
+}
 
 export type User = ApiUser;
 export const backend = {
