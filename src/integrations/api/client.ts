@@ -18,7 +18,7 @@ function isRecord(value: unknown): value is ApiRecord {
 }
 
 const baseUrl = (
-  import.meta.env.VITE_API_BASE_URL || "https://ana-refi-backend.ethiodeploy.app/api/v1"
+  import.meta.env.VITE_API_BASE_URL || "https://ana-refi-backend.ethiodeploy.xyz/api/v1"
 ).replace(/\/$/, "");
 const TOKEN_KEY = "ana-refi-api-token";
 const USER_KEY = "ana-refi-api-user";
@@ -332,8 +332,6 @@ class QueryBuilder<T extends ApiTable> {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       let data: unknown = payload<unknown>(result);
-      // Laravel paginators expose page metadata. Load the remaining pages for
-      // legacy screens that paginate the resulting collection locally.
       const response = isRecord(result) ? result : {};
       const pageData = isRecord(data) ? data : {};
       const firstPageRows = Array.isArray(data)
