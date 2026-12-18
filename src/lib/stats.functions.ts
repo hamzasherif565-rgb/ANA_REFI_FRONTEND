@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 export type PlatformStats = {
   travelers: number;
@@ -8,11 +9,7 @@ export type PlatformStats = {
   listings: number;
   competitions: number;
 };
-const apiBase = (
-  process.env.API_BASE_URL ||
-  process.env.VITE_API_BASE_URL ||
-  "https://ana-refi-backend.ethiodeploy.app/api/v1"
-).replace(/\/$/, "");
+const apiBase = getApiBaseUrl();
 
 export const getPlatformStats = createServerFn({ method: "GET" }).handler(
   async (): Promise<PlatformStats> => {

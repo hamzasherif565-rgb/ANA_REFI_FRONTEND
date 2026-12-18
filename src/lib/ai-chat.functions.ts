@@ -1,11 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
 type Msg = { role: "system" | "user" | "assistant"; content: string };
-const apiBase = (
-  process.env.API_BASE_URL ||
-  process.env.VITE_API_BASE_URL ||
-  "https://ana-refi-backend.ethiodeploy.xyz/api/v1"
-).replace(/\/$/, "");
+const apiBase = getApiBaseUrl();
 
 async function buildCatalogue(): Promise<string> {
   try {

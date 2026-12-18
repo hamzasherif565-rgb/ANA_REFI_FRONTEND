@@ -1,11 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import type { Tables } from "@/integrations/api/types";
+import { getApiBaseUrl } from "@/lib/apiBaseUrl";
 
-const apiBase = (
-  process.env.API_BASE_URL ||
-  process.env.VITE_API_BASE_URL ||
-  "https://ana-refi-backend.ethiodeploy.app/api/v1"
-).replace(/\/$/, "");
+const apiBase = getApiBaseUrl();
 
 export const listCompetitions = createServerFn({ method: "GET" }).handler(async () => {
   const response = await fetch(`${apiBase}/competitions?per_page=100`, {
