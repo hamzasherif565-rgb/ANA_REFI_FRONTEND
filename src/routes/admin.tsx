@@ -369,10 +369,7 @@ function AdminPage() {
                 </div>
                 <Button
                   size="sm"
-                  disabled={
-                    moderationMutation.isPending ||
-                    (l.type === "stay" && l.ai_verification_status !== "approved")
-                  }
+                  disabled={moderationMutation.isPending}
                   onClick={() =>
                     moderationMutation.mutate({ table: "listings", id: l.id, status: "active" })
                   }
