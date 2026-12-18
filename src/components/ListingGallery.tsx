@@ -65,7 +65,7 @@ export function ListingGallery({
     });
     if (sort === "priceLow") out = [...out].sort((a, b) => a.price - b.price);
     if (sort === "priceHigh") out = [...out].sort((a, b) => b.price - a.price);
-    if (sort === "rating") out = [...out].sort((a, b) => b.rating - a.rating);
+    if (sort === "rating") out = [...out].sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
     return out;
   }, [dbItems, search, sort]);
 

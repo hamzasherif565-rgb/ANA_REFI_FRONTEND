@@ -383,7 +383,10 @@ function HostPage() {
                 className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-card"
               >
                 <img
-                  src={listingImageUrls(l)[0] ?? "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"}
+                  src={
+                    listingImageUrls(l)[0] ??
+                    "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"
+                  }
                   alt=""
                   className="h-20 w-28 rounded-xl object-cover"
                 />
