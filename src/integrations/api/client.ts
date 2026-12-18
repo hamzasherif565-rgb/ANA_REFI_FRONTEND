@@ -25,6 +25,11 @@ const USER_KEY = "ana-refi-api-user";
 const listeners = new Set<(event: string, session: ApiSession | null) => void>();
 const uploads = new Map<string, string>();
 
+function publicMediaUrl(path: string): string {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return `${baseUrl}/media/${encodedPath}`;
+}
+
 type ApiSession = { access_token: string; token_type: "Bearer"; user: ApiUser };
 
 function sessionValue(key: string): string | null {
