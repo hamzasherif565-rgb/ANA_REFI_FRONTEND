@@ -26,8 +26,14 @@ const listeners = new Set<(event: string, session: ApiSession | null) => void>()
 const uploads = new Map<string, string>();
 
 function publicMediaUrl(path: string): string {
-  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-  return `${baseUrl}/media/${encodedPath}`;
+  if (/^(https?:)?\/\//i.test(path)) return path;
+  const backendOrigin = new URL(baseUrl).origin;
+  const cleanPath = path
+    .trim()
+    .replace(/^\/+/, "")
+    .replace(/^storage\//, "");
+  const encodedPath = cleanPath.split("/").map(encodeURIComponent).join("/");
+  return `${backendOrigin}/storage/${encodedPath}`;
 }
 
 type ApiSession = { access_token: string; token_type: "Bearer"; user: ApiUser };
@@ -730,6 +736,7 @@ const uploadsClient = {
             bucket === "identity-docs" ? "/uploads/identity-documents" : "/uploads/listing-images";
           const result = await request(endpoint, { method: "POST", body: form });
           const data = payload<{ path: string; url?: string }>(result);
+          if (!data?.path) throw new Error("Upload response did not include an image path.");
           if (data.url) uploads.set(data.path, data.url);
           return { data: { path: data.path }, error: null };
         } catch (error) {
@@ -737,17 +744,13 @@ const uploadsClient = {
         }
       },
       async createSignedUrl(path: string, _expiresIn?: number) {
-        const url =
-          uploads.get(path) ??
-          (path.startsWith("http") ? path : publicMediaUrl(path));
+        const url = uploads.get(path) ?? (path.startsWith("http") ? path : publicMediaUrl(path));
         return { data: { signedUrl: url }, error: null };
       },
       getPublicUrl(path: string) {
         return {
           data: {
-            publicUrl: path.startsWith("http")
-              ? path
-              : publicMediaUrl(path),
+            publicUrl: path.startsWith("http") ? path : publicMediaUrl(path),
           },
         };
       },

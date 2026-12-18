@@ -1,17 +1,15 @@
-import { backend } from "@/integrations/api/client";
+import { api } from "@/integrations/api/client";
 
-const TEN_YEARS = 60 * 60 * 24 * 365 * 10;
+const ACCEPTED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 1920;
 const WEBP_QUALITY = 0.82;
-const OPTIMIZABLE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-/**
- * Compress photographic uploads in the browser before sending them to storage.
- * SVGs and animated/unsupported formats are passed through unchanged.
- * Canvas conversion is client-side, so it does not consume hosting CPU/RAM.
- */
+type UploadResponse = { data: { path: string; url: string } };
+
+/** Reduce oversized raster images locally; retain transparency through WebP encoding. */
 async function optimizeListingImage(file: File): Promise<File> {
-  if (!OPTIMIZABLE_TYPES.has(file.type)) return file;
+  if (!ACCEPTED_IMAGE_TYPES.has(file.type)) return file;
 
   const imageUrl = URL.createObjectURL(file);
   try {
@@ -24,6 +22,8 @@ async function optimizeListingImage(file: File): Promise<File> {
       1,
       MAX_IMAGE_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight),
     );
+    if (scale === 1 && file.type === "image/webp") return file;
+
     const width = Math.max(1, Math.round(image.naturalWidth * scale));
     const height = Math.max(1, Math.round(image.naturalHeight * scale));
     const canvas = document.createElement("canvas");
@@ -37,37 +37,36 @@ async function optimizeListingImage(file: File): Promise<File> {
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/webp", WEBP_QUALITY),
     );
-
-    // Keep the original if WebP is unsupported or conversion would increase size.
     if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
 
-    const baseName = file.name.replace(/\\.[^.]+$/, "") || "listing-image";
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "listing-image";
     return new File([blob], `${baseName}.webp`, {
       type: "image/webp",
       lastModified: Date.now(),
     });
   } catch {
-    // A failed optimization must never block an otherwise valid upload.
+    // Image optimization is best effort; Laravel still validates the original image.
     return file;
   } finally {
     URL.revokeObjectURL(imageUrl);
   }
 }
 
-export async function uploadListingImage(file: File, userId: string): Promise<string> {
+/** Uploads a public image through Laravel's authenticated multipart endpoint. */
+export async function uploadListingImage(file: File, _userId?: string): Promise<string> {
+  if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
+    throw new Error("Choose a JPEG, PNG, or WebP image.");
+  }
+  if (file.size > MAX_IMAGE_SIZE) {
+    throw new Error("Images must be 10 MB or smaller.");
+  }
+
   const optimizedFile = await optimizeListingImage(file);
-  const ext = optimizedFile.type === "image/webp"
-    ? "webp"
-    : optimizedFile.name.split(".").pop() ?? "jpg";
-  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await backend.uploads.bucket("listings").upload(path, optimizedFile, {
-    contentType: optimizedFile.type || file.type || "image/jpeg",
-    upsert: false,
-  });
-  if (error) throw error;
-  const { data, error: signErr } = await backend.uploads
-    .bucket("listings")
-    .createSignedUrl(path, TEN_YEARS);
-  if (signErr || !data) throw signErr ?? new Error("Sign failed");
-  return data.signedUrl;
+  const form = new FormData();
+  form.set("file", optimizedFile);
+  const response = await api.upload<UploadResponse>("/uploads/listing-images", form);
+  if (!response?.data?.path || !response.data.url) {
+    throw new Error("The server returned an incomplete image upload response.");
+  }
+  return response.data.url;
 }
