@@ -50,7 +50,13 @@ export function ImageUploader({
             key={i}
             className="relative aspect-square overflow-hidden rounded-xl border border-border"
           >
-            <img src={url} alt="" className="h-full w-full object-cover" />
+            <img
+              src={url}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
             <button
               type="button"
               onClick={() => onChange(value.filter((_, j) => j !== i))}
@@ -80,7 +86,7 @@ export function ImageUploader({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
         multiple
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
