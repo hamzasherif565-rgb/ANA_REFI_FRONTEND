@@ -25,6 +25,11 @@ const USER_KEY = "ana-refi-api-user";
 const listeners = new Set<(event: string, session: ApiSession | null) => void>();
 const uploads = new Map<string, string>();
 
+function publicMediaUrl(path: string): string {
+  const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+  return `${baseUrl}/media/${encodedPath}`;
+}
+
 type ApiSession = { access_token: string; token_type: "Bearer"; user: ApiUser };
 
 function sessionValue(key: string): string | null {
@@ -736,7 +741,7 @@ const uploadsClient = {
       async createSignedUrl(path: string, _expiresIn?: number) {
         const url =
           uploads.get(path) ??
-          (path.startsWith("http") ? path : `${baseUrl.replace(/\/api\/v1$/, "")}/storage/${path}`);
+          (path.startsWith("http") ? path : publicMediaUrl(path));
         return { data: { signedUrl: url }, error: null };
       },
       getPublicUrl(path: string) {
@@ -744,7 +749,7 @@ const uploadsClient = {
           data: {
             publicUrl: path.startsWith("http")
               ? path
-              : `${baseUrl.replace(/\/api\/v1$/, "")}/storage/${path}`,
+              : publicMediaUrl(path),
           },
         };
       },
