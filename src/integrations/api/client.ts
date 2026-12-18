@@ -25,6 +25,17 @@ const USER_KEY = "ana-refi-api-user";
 const listeners = new Set<(event: string, session: ApiSession | null) => void>();
 const uploads = new Map<string, string>();
 
+function publicMediaUrl(path: string): string {
+  if (/^(https?:)?\/\//i.test(path)) return path;
+  const backendOrigin = new URL(baseUrl).origin;
+  const cleanPath = path
+    .trim()
+    .replace(/^\/+/, "")
+    .replace(/^storage\//, "");
+  const encodedPath = cleanPath.split("/").map(encodeURIComponent).join("/");
+  return `${backendOrigin}/storage/${encodedPath}`;
+}
+
 type ApiSession = { access_token: string; token_type: "Bearer"; user: ApiUser };
 
 function sessionValue(key: string): string | null {
@@ -327,8 +338,6 @@ class QueryBuilder<T extends ApiTable> {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       let data: unknown = payload<unknown>(result);
-      // Laravel paginators expose page metadata. Load the remaining pages for
-      // legacy screens that paginate the resulting collection locally.
       const response = isRecord(result) ? result : {};
       const pageData = isRecord(data) ? data : {};
       const firstPageRows = Array.isArray(data)
@@ -735,29 +744,19 @@ const uploadsClient = {
         }
       },
       async createSignedUrl(path: string, _expiresIn?: number) {
-        const url = uploads.get(path) ?? publicStorageUrl(path);
+        const url = uploads.get(path) ?? (path.startsWith("http") ? path : publicMediaUrl(path));
         return { data: { signedUrl: url }, error: null };
       },
       getPublicUrl(path: string) {
         return {
           data: {
-            publicUrl: path.startsWith("http") ? path : publicStorageUrl(path),
+            publicUrl: path.startsWith("http") ? path : publicMediaUrl(path),
           },
         };
       },
     };
   },
 };
-
-function publicStorageUrl(path: string): string {
-  if (/^(https?:)?\/\//i.test(path)) return path;
-  const backendOrigin = new URL(baseUrl).origin;
-  const cleanPath = path
-    .trim()
-    .replace(/^\/+/, "")
-    .replace(/^storage\//, "");
-  return new URL(`/storage/${cleanPath}`, backendOrigin).toString();
-}
 
 export type User = ApiUser;
 export const backend = {

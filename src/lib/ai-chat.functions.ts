@@ -4,7 +4,7 @@ type Msg = { role: "system" | "user" | "assistant"; content: string };
 const apiBase = (
   process.env.API_BASE_URL ||
   process.env.VITE_API_BASE_URL ||
-  "https://ana-refi-backend.ethiodeploy.app/api/v1"
+  "https://ana-refi-backend.ethiodeploy.xyz/api/v1"
 ).replace(/\/$/, "");
 
 async function buildCatalogue(): Promise<string> {
@@ -62,6 +62,24 @@ export const chatWithAssistant = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
+
+    // Never trust client-supplied system messages. Keep only a bounded conversation history.
+    const conversation: Msg[] = Array.isArray(data.messages)
+      ? data.messages
+          .filter(
+            (message): message is Msg =>
+              !!message &&
+              (message.role === "user" || message.role === "assistant") &&
+              typeof message.content === "string" &&
+              message.content.trim().length > 0,
+          )
+          .slice(-12)
+          .map((message) => ({
+            role: message.role,
+            content: message.content.trim().slice(0, 1000),
+          }))
+      : [];
+
     const catalogue = await buildCatalogue();
     const system: Msg = {
       role: "system",
@@ -76,7 +94,7 @@ export const chatWithAssistant = createServerFn({ method: "POST" })
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
-        messages: [system, ...data.messages],
+        messages: [system, ...conversation],
       }),
     });
     if (!response.ok)

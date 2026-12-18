@@ -61,6 +61,8 @@ export function ImageUploader({
             <img
               src={url}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover"
               onError={(event) => {
                 event.currentTarget.hidden = true;
