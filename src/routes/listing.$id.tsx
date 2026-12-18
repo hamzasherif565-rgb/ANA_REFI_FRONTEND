@@ -143,6 +143,7 @@ function DetailPage() {
   const discount = row.discount ?? 0;
   const finalPrice = discount > 0 ? Math.round(price * (1 - discount / 100)) : price;
   const kind = (row.type ?? "stay") as "stay" | "experience" | "product" | "competition";
+  const isOwnListing = !!user && row.host_id === user.id;
 
   const pos = dbList.findIndex((x) => x.id === id);
   const prev = pos > 0 ? dbList[pos - 1]?.id : null;
@@ -254,7 +255,13 @@ function DetailPage() {
                 </span>
               )}
             </div>
-            {kind !== "product" && kind !== "competition" ? (
+            {isOwnListing && kind !== "competition" ? (
+              <p className="mt-4 rounded-xl border border-dashed border-border bg-muted/40 p-3 text-center text-sm text-muted-foreground">
+                {locale === "ar"
+                  ? "أنت صاحب هذا العرض، لا يمكنك حجزه أو شراءه."
+                  : "You own this listing and cannot book or buy it."}
+              </p>
+            ) : kind !== "product" && kind !== "competition" ? (
               <BookingForm
                 listingId={row?.id ?? null}
                 itemId={id}
