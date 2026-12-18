@@ -36,6 +36,9 @@ export function ListingCard({
           src={l.image}
           alt={title}
           loading="lazy"
+          decoding="async"
+          width={800}
+          height={600}
           onError={(event) => {
             event.currentTarget.onerror = null;
             event.currentTarget.src =
