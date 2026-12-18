@@ -341,7 +341,10 @@ function AdminPage() {
                 className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-card"
               >
                 <img
-                  src={listingImageUrls(l)[0] ?? "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"}
+                  src={
+                    listingImageUrls(l)[0] ??
+                    "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"
+                  }
                   alt=""
                   className="h-16 w-24 rounded-xl object-cover"
                 />
@@ -470,7 +473,10 @@ function AdminPage() {
                 className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-3 shadow-card"
               >
                 <img
-                  src={listingImageUrls(l ?? {})[0] ?? "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=200&q=70"}
+                  src={
+                    listingImageUrls(l ?? {})[0] ??
+                    "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=200&q=70"
+                  }
                   alt=""
                   className="h-16 w-24 rounded-xl object-cover"
                 />
@@ -529,7 +535,10 @@ function AdminPage() {
           {products.map((l) => (
             <div key={l.id} className="rounded-2xl border border-border bg-card p-3 shadow-card">
               <img
-                src={listingImageUrls(l)[0] ?? "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=70"}
+                src={
+                  listingImageUrls(l)[0] ??
+                  "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=400&q=70"
+                }
                 alt=""
                 className="h-32 w-full rounded-xl object-cover"
               />
