@@ -254,3 +254,9 @@ The application data and authentication API is Laravel. Set `VITE_API_BASE_URL` 
 Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` and `API_BASE_URL` to the Laravel API root (including `/api/v1`). The deployed ANA REFI backend is the default when no value is provided.
 
 The shared Laravel transport, bearer-token handling, resource requests, and uploads live in `src/integrations/api/client.ts`. The browser communicates with Laravel endpoints only; API authentication, data, and files are handled by the backend.
+
+
+## Website Screenshot
+
+![ANA REFI website homepage](docs/screenshots/ana-refi-homepage.png)
+
