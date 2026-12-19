@@ -95,6 +95,7 @@ function PaymentPage() {
             currency: string;
             attempt_expires_at?: string;
             requires_review: boolean;
+            checkout_available: boolean;
           };
         }>(`/bookings/${bookingId}/payment`)
         .then((r) => r.data),
@@ -250,6 +251,12 @@ function PaymentPage() {
               {ar
                 ? "عملية الدفع قيد الانتظار. ستتحدث الحالة تلقائيًا بعد تأكيد بوابة الدفع."
                 : "Payment is pending. This status will refresh after the provider confirms it."}
+            </p>
+          ) : !paymentQuery.data?.checkout_available ? (
+            <p className="mt-4 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning">
+              {ar
+                ? "الدفع الإلكتروني غير مفعّل حاليًا. يلزم تفعيل حساب بوابة دفع قبل إتمام هذا الحجز."
+                : "Online payment is not enabled yet. The platform must activate a payment provider before this booking can be paid."}
             </p>
           ) : (
             <>
