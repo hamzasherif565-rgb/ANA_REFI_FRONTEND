@@ -251,6 +251,13 @@ function DashboardPage() {
                     >
                       {t(`status.${b.status}`)}
                     </span>
+                    {b.status === "pending" && b.amount > 0 && (
+                      <Link to="/payment/$bookingId" params={{ bookingId: b.id }}>
+                        <Button size="sm" className="rounded-xl">
+                          {locale === "ar" ? "إتمام الدفع" : "Complete payment"}
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 </li>
               ))}
