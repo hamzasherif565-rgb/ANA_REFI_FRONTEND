@@ -54,7 +54,9 @@ function FeaturePaymentPage() {
     queryKey: ["feature-request-price"],
     queryFn: () =>
       api
-        .get<{ data: { amount_egp: number; currency: string } }>("/feature-requests/price")
+        .get<{ data: { amount_egp: number; currency: string; checkout_available: boolean } }>(
+          "/feature-requests/price",
+        )
         .then((r) => r.data),
   });
   const displayPrice = featurePrice?.amount_egp;
@@ -93,6 +95,7 @@ function FeaturePaymentPage() {
             attempt_expires_at?: string;
             amount_cents: number;
             requires_review: boolean;
+            checkout_available: boolean;
           };
         }>(`/feature-requests/${featureRequestId}/payment`)
         .then((r) => r.data),
@@ -265,27 +268,36 @@ function FeaturePaymentPage() {
           )}
           {(paymentStatus.data?.attempt_status !== "pending" ||
             (paymentStatus.data.attempt_expires_at &&
-              new Date(paymentStatus.data.attempt_expires_at) < new Date())) && (
-            <Button
-              type="button"
-              size="lg"
-              disabled={pay.isPending || displayPrice === undefined}
-              className="mt-6 w-full rounded-xl"
-              onClick={() => pay.mutate()}
-            >
-              <Lock className="me-1 h-4 w-4" />
-              {pay.isPending
-                ? ar
-                  ? "جارٍ فتح الدفع الآمن…"
-                  : "Opening secure checkout…"
-                : ar
-                  ? displayPrice === undefined
-                    ? "جارٍ تحميل السعر…"
-                    : `ادفع ${displayPrice} جنيه واطلب التمييز`
-                  : displayPrice === undefined
-                    ? "Loading price…"
-                    : `Pay ${displayPrice} ${featurePrice?.currency ?? "EGP"} & request feature`}
-            </Button>
+              new Date(paymentStatus.data.attempt_expires_at) < new Date())) &&
+            featurePrice?.checkout_available &&
+            (featureRequestId ? paymentStatus.data?.checkout_available : true) && (
+              <Button
+                type="button"
+                size="lg"
+                disabled={pay.isPending || displayPrice === undefined}
+                className="mt-6 w-full rounded-xl"
+                onClick={() => pay.mutate()}
+              >
+                <Lock className="me-1 h-4 w-4" />
+                {pay.isPending
+                  ? ar
+                    ? "جارٍ فتح الدفع الآمن…"
+                    : "Opening secure checkout…"
+                  : ar
+                    ? displayPrice === undefined
+                      ? "جارٍ تحميل السعر…"
+                      : `ادفع ${displayPrice} جنيه واطلب التمييز`
+                    : displayPrice === undefined
+                      ? "Loading price…"
+                      : `Pay ${displayPrice} ${featurePrice?.currency ?? "EGP"} & request feature`}
+              </Button>
+            )}
+          {featurePrice && !featurePrice.checkout_available && (
+            <p role="status" className="mt-4 rounded-xl bg-muted p-3 text-sm text-muted-foreground">
+              {ar
+                ? "الدفع الإلكتروني غير مفعّل حاليًا. يرجى المحاولة لاحقًا بعد تفعيل بوابة الدفع."
+                : "Online payment is not configured yet. Please try again after the payment gateway is enabled."}
+            </p>
           )}
         </section>
       </div>
