@@ -1,262 +1,97 @@
-# ANA REF
-
-You are a Senior Full-Stack React Developer, UI/UX Designer, and AI Engineer with over 10 years of experience.
-
-I will provide:
-
-1. A ZIP file containing my complete project.
-
-2. A reference image for the Competition page.
-
-3. My logo image.
-
-Your task is to improve and upgrade the entire project while maintaining the existing functionality. Do NOT break any current features. Refactor the code where necessary and follow React best practices.
-
-## Requirements
-
-### 1. Competition Page
-
-- Recreate the Competition page based on the reference image I provide.
-
-- Match the overall layout, spacing, colors, cards, typography, and modern UI style.
-
-- Make the design cleaner and more professional.
-
-- Keep it fully responsive.
-
-### 2. Notification System
-
-Create a complete notification system.
-
-When a user books:
-
-- Send a notification to the User.
-
-- Send a notification to the Host.
-
-Notifications should include:
-
-- Booking confirmation
-
-- Booking status updates
-
-- Competition updates
-
-- New messages (if applicable)
-
-Create a dedicated Notification Center with a notification icon in the navigation bar.
-
-### 3. Host Competition Management
-
-Allow Hosts to:
-
-- Create competitions
-
-- Edit competitions
-
-- Delete competitions
-
-- Manage participants
-
-- View competition details
-
-- Track registrations
-
-- View competition statistics
-
-### 4. Favorites System
-
-Implement a complete Favorites feature.
-
-Users should be able to:
-
-- Add items to Favorites.
-
-- Remove items from Favorites.
-
-- View all saved items in a dedicated Favorites page.
-
-- Persist favorites using the backend/database.
-
-### 5. Logo Integration
-
-Use the logo image I provide.
-
-Replace the current branding throughout the website with the new logo.
-
-Ensure proper sizing, spacing, responsiveness, and favicon support if applicable.
-
-### 6. Improve the Entire Project
-
-Upgrade the project professionally by:
-
-- Improving the overall UI/UX.
-
-- Better animations and transitions.
-
-- Better loading states.
-
-- Better empty states.
-
-- Better error handling.
-
-- Better accessibility.
-
-- Better performance.
-
-- Better component organization.
-
-- Cleaner folder structure.
-
-- Reusable React components.
-
-- Professional code quality.
-
-### 7. Improve the AI Features
-
-Upgrade the AI functionality by making it:
-
-- Faster
-
-- Smarter
-
-- More accurate
-
-- More context-aware
-
-- Better integrated into the website
-
-- Provide more useful recommendations and responses.
-
-### 8. Redesign the Navigation Bar
-
-Completely redesign the Navbar.
-
-Requirements:
-
-- Modern mobile-first navigation.
-
-- Use icons instead of text where appropriate.
-
-- Smooth animations.
-
-- Better spacing.
-
-- Sticky navbar.
-
-- Responsive behavior.
-
-- Professional appearance.
-
-### 9. Responsive UI
-
-Make every page fully responsive.
-
-IMPORTANT:
-
-Do NOT rely only on CSS media queries.
-
-Use proper React responsive architecture including:
-
-- Responsive React components.
-
-- Flexible layouts.
-
-- Adaptive rendering.
-
-- Mobile-first design.
-
-- Optimized layouts for:
-
-  - Mobile
-
-  - Tablet
-
-  - Laptop
-
-  - Desktop
-
-### 10. General Improvements
-
-Improve every page in the project professionally.
-
-Include:
-
-- Better card designs
-
-- Better typography
-
-- Better buttons
-
-- Better forms
-
-- Better shadows
-
-- Better spacing
-
-- Better color consistency
-
-- Better user experience
-
-- Better animations
-
-- Better accessibility
-
-- Better performance optimization
-
-## Technical Requirements
-
-- Use React best practices.
-
-- Keep the project modular and scalable.
-
-- Optimize performance.
-
-- Write clean, maintainable code.
-
-- Avoid duplicate code.
-
-- Follow modern React architecture.
-
-- Preserve all existing functionality unless an improvement is required.
-
-- Ensure the entire application works without introducing bugs.
-
-The final result should look like a production-ready, enterprise-level web application with a premium user experience.
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/bdd22332-46b2-48b2-8125-505727f48fd7).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
-
-## Laravel API
-
-The application data and authentication API is Laravel. Set `VITE_API_BASE_URL` to the Laravel API base (for example `http://127.0.0.1:8000/api/v1`) and set the Laravel `CORS_ALLOWED_ORIGINS` value to the frontend origin. Google sign-in requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in Laravel plus a matching `FRONTEND_URL`.
-
-# Laravel API configuration
-
-Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` and `API_BASE_URL` to the Laravel API root (including `/api/v1`). The deployed ANA REFI backend is the default when no value is provided.
-
-The shared Laravel transport, bearer-token handling, resource requests, and uploads live in `src/integrations/api/client.ts`. The browser communicates with Laravel endpoints only; API authentication, data, and files are handled by the backend.
-
-
-## Website Screenshot
-
-![ANA REFI website homepage](docs/screenshots/ana-refi-homepage.png)
+<div align="center">
+  <img src="https://raw.githubusercontent.com/hamzasherif565-rgb/ANA_REFI_FRONTEND/main/public/favicon.png" alt="ANA REFI logo" width="112" />
+  <h1>ANA REFI</h1>
+  <p><strong>From Village to the World</strong></p>
+  <br />
+  <img src="docs/screenshots/ana-refi-homepage.png" alt="ANA REFI website homepage screenshot" width="100%" />
+  <p>A bilingual rural tourism marketplace connecting travelers, hosts, local businesses, and communities across Egypt.</p>
+  <p>
+    <img src="https://img.shields.io/badge/Frontend-React%20%7C%20TypeScript-087ea4?style=for-the-badge" alt="Frontend: React and TypeScript" />
+    <img src="https://img.shields.io/badge/Backend-Laravel%2012-ff2d20?style=for-the-badge" alt="Backend: Laravel 12" />
+    <img src="https://img.shields.io/badge/Languages-Arabic%20%7C%20English-138808?style=for-the-badge" alt="Arabic and English" />
+  </p>
+</div>
+
+---
+
+## Frontend Features
+
+The responsive website is built with React, TypeScript, TanStack Start, and connected to the Laravel API.
+
+### Explore ANA REFI
+
+- Arabic and English interface with right-to-left and left-to-right layouts.
+- Responsive navigation with a mobile drawer and bottom navigation.
+- Light and dark themes, search entry, account links, favorites, and notifications.
+- Home page with a hero section, category shortcuts, featured products, contact form, and footer.
+- Browse stays, experiences, and products with search, category filters, price sorting, discounts, pagination, and favorites.
+- Competitions directory with search, status and category filters, event details, entry fee, prize, capacity, and join actions.
+- Listing details with photo gallery, location map, description, pricing, discounts, reviews, favorites, and sharing.
+
+### Traveler features
+
+- Traveler registration, sign in, Google sign in, and first-time role selection.
+- Book stays and experiences, choose product quantities, or enter competitions.
+- Booking payment page with booking summary, payment form, processing, and success states.
+- Traveler dashboard with bookings, favorites, notifications, and account statistics.
+- Community feed with post creation and deletion permissions.
+- Floating bilingual AI assistant available across pages.
+
+### Host features
+
+- Host registration with national ID details and front/back identity document uploads.
+- Host dashboard to create, edit, delete, and publish stays, experiences, products, and competitions.
+- Multiple listing image uploads.
+- Booking management and host booking and financial statistics.
+- Host verification and host upgrade entry points.
+- Paid product featuring request flow.
+
+### Admin features
+
+- Admin dashboard with controls for featured products (up to three).
+- User moderation, including blocking and unblocking accounts.
+- Volunteer application management and available host/listing moderation interfaces.
+
+### Interface details
+
+- Form validation and loading, empty, and error states.
+- Route specific search and social sharing metadata.
+- Cached API data with refresh after changes.
+
+---
+
+## Backend Features
+
+The backend is a Laravel 12 REST API under `/api/v1`, with Sanctum bearer token authentication and role based access control.
+
+- **Authentication:** traveler and host registration, login/logout, Google OAuth, current user endpoint, and blocked account handling.
+- **Profiles and roles:** public and private profile operations, contact details, role selection, host onboarding, and host verification.
+- **Catalog:** public listings, featured listings, listing details, host listings, competitions, public profiles, and platform statistics.
+- **Listing management:** host authorized listing and competition creation, updates, deletion, image uploads, and identity document uploads.
+- **AI stay verification:** secure callback handling, request ID validation, review reports, and draft/publication safeguards.
+- **Bookings:** booking lifecycle, ownership and capacity checks, competition participation, host booking lists, and host statistics.
+- **Payments:** Paymob checkout intents, payment status endpoints, signed webhook validation, duplicate callback handling, and feature request payments.
+- **Engagement:** favorites, listing reviews, notifications, community posts, and contact messages.
+- **Volunteers:** public volunteer directory, applications, service requests, and authorized status updates.
+- **Feature requests:** host requests to feature eligible products, payment status, and admin review.
+- **Administration:** manage users and roles, block accounts, moderate listings and competitions, verify hosts, select featured products, and manage volunteer and feature requests.
+- **Security:** role middleware, resource ownership checks, request validation, and rate limiting on selected sensitive endpoints.
+
+---
+
+## Project Documentation
+
+| Resource | Description |
+| --- | --- |
+| [Frontend feature inventory](https://github.com/hamzasherif565-rgb/ANA_REFI_FRONTEND/blob/main/FEATURES.md) | Detailed frontend capabilities |
+| [Backend API documentation](API_DOCUMENTATION.md) | Endpoints, fields, authentication, and response behavior |
+| [API requirements](API_REQUIREMENTS.md) | Broader integration requirements |
+| [AI property verification setup](PROPERTY_AI_SETUP.md) | AI verification integration configuration |
+
+### Project locations
+
+- **Frontend:** `D:\Laravel Projects\ANA_REFI_FRONTEND`
+- **Backend:** `D:\Laravel Projects\ANA_REFI_BACKEND`
+
+> This README summarizes the capabilities represented in the frontend source and backend routes/services. The API documentation is the reference for implemented backend behavior, which may differ from some frontend flows.
 
