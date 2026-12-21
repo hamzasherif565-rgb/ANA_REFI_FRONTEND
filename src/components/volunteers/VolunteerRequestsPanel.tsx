@@ -69,7 +69,8 @@ export function VolunteerRequestsPanel({ userId, mode }: { userId: string; mode:
   return (
     <div className="space-y-3">
       {rows.map((r) => {
-        const vol = (r as { volunteer?: { full_name?: string } | null }).volunteer;
+        const vol = (r as { volunteerRequestByVolunteerId?: { full_name?: string } | null; volunteer_request_by_volunteer_id?: { full_name?: string } | null }).volunteer_request_by_volunteer_id
+          ?? (r as { volunteerRequestByVolunteerId?: { full_name?: string } | null }).volunteerRequestByVolunteerId;
         return (
           <div key={r.id} className="rounded-2xl border border-border bg-card p-4 shadow-card">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -98,9 +99,9 @@ export function VolunteerRequestsPanel({ userId, mode }: { userId: string; mode:
               </div>
               <span
                 className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${
-                  r.status === "accepted"
+                  r.status === "approved"
                     ? "bg-primary/10 text-primary"
-                    : r.status === "declined" || r.status === "cancelled"
+                    : r.status === "rejected" || r.status === "cancelled"
                       ? "bg-destructive/10 text-destructive"
                       : "bg-muted text-muted-foreground"
                 }`}
@@ -116,19 +117,19 @@ export function VolunteerRequestsPanel({ userId, mode }: { userId: string; mode:
             <div className="mt-3 flex flex-wrap gap-2">
               {mode === "received" && r.status === "pending" && (
                 <>
-                  <Button size="sm" onClick={() => update.mutate({ id: r.id, status: "accepted" })}>
+                  <Button size="sm" onClick={() => update.mutate({ id: r.id, status: "approved" })}>
                     {ar ? "قبول" : "Accept"}
                   </Button>
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => update.mutate({ id: r.id, status: "declined" })}
+                    onClick={() => update.mutate({ id: r.id, status: "rejected" })}
                   >
                     {ar ? "رفض" : "Decline"}
                   </Button>
                 </>
               )}
-              {mode === "received" && r.status === "accepted" && (
+              {mode === "received" && r.status === "approved" && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -137,7 +138,7 @@ export function VolunteerRequestsPanel({ userId, mode }: { userId: string; mode:
                   {ar ? "تم الإنجاز" : "Mark completed"}
                 </Button>
               )}
-              {mode === "sent" && (r.status === "pending" || r.status === "accepted") && (
+              {mode === "sent" && (r.status === "pending" || r.status === "approved") && (
                 <Button
                   size="sm"
                   variant="ghost"

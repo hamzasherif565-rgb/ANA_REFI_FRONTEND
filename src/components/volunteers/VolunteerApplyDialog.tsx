@@ -122,16 +122,8 @@ export function VolunteerApplyDialog({
         accessibility: form.accessibility.trim() || null,
         interest_area: form.interest_area,
       };
-      if (existing) {
-        const { error } = await backend
-          .resource("volunteer_requests")
-          .update(payload)
-          .eq("id", existing.id);
-        if (error) throw error;
-      } else {
-        const { error } = await backend.resource("volunteer_requests").insert(payload);
-        if (error) throw error;
-      }
+      const { error } = await backend.resource("volunteer_requests").insert(payload);
+      if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: qk.volunteers.all });

@@ -458,7 +458,7 @@ class QueryBuilder<T extends ApiTable> {
     } else if (
       this.table === "volunteer_requests" &&
       this.operation === "select" &&
-      me?.roles?.includes("admin")
+      me?.roles?.includes("admin") && !userId && !this.filters.some((f) => f.field === "status" && f.value === "approved")
     )
       base = "/admin/volunteers";
     else if (
@@ -478,6 +478,8 @@ class QueryBuilder<T extends ApiTable> {
         base = "/host/bookings";
       }
       const query = new URLSearchParams();
+      if (this.table === "volunteer_service_requests" && this.filters.some((f) => f.field === "requester_id"))
+        query.set("mode", "sent");
       if (this.limitValue) query.set("per_page", String(Math.min(this.limitValue, 100)));
       for (const filter of this.filters)
         if (
@@ -506,6 +508,8 @@ class QueryBuilder<T extends ApiTable> {
       return { url: "/host/verification", method: "PUT", body: this.payloadValue };
     if (this.operation === "insert") {
       const body = this.payloadValue;
+      if (this.table === "volunteer_requests")
+        return { url: "/volunteers/applications", method: "POST", body };
       if (this.table === "favorites") return { url: base, method: "PUT", body };
       if (this.table === "reviews") {
         const row = body as Record<string, unknown>;
