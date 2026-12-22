@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/ImageUploader";
+import { ProductPromptTool } from "@/components/ProductPromptTool";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
@@ -1110,6 +1111,17 @@ function ListingFormModal({
                 min={kind === "stay" ? 5 : 1}
               />
             </div>
+            {kind === "product" && (
+              <div className="mt-3 flex justify-end">
+                <ProductPromptTool
+                  title={title}
+                  titleEn={titleEn}
+                  description={description}
+                  category={category}
+                  location={location}
+                />
+              </div>
+            )}
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={onClose} className="rounded-xl">
