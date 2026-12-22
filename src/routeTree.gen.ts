@@ -20,6 +20,7 @@ import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as HostRouteImport } from './routes/host'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as PromptToolRouteImport } from './routes/prompt-tool'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as StaysRouteImport } from './routes/stays'
 import { Route as VolunteersRouteImport } from './routes/volunteers'
@@ -85,6 +86,11 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PromptToolRoute = PromptToolRouteImport.update({
+  id: '/prompt-tool',
+  path: '/prompt-tool',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/host': typeof HostRoute
   '/notifications': typeof NotificationsRoute
   '/products': typeof ProductsRoute
+  '/prompt-tool': typeof PromptToolRoute
   '/settings': typeof SettingsRoute
   '/stays': typeof StaysRoute
   '/volunteers': typeof VolunteersRoute
@@ -165,6 +172,7 @@ export interface FileRoutesByTo {
   '/host': typeof HostRoute
   '/notifications': typeof NotificationsRoute
   '/products': typeof ProductsRoute
+  '/prompt-tool': typeof PromptToolRoute
   '/settings': typeof SettingsRoute
   '/stays': typeof StaysRoute
   '/volunteers': typeof VolunteersRoute
@@ -188,6 +196,7 @@ export interface FileRoutesById {
   '/host': typeof HostRoute
   '/notifications': typeof NotificationsRoute
   '/products': typeof ProductsRoute
+  '/prompt-tool': typeof PromptToolRoute
   '/settings': typeof SettingsRoute
   '/stays': typeof StaysRoute
   '/volunteers': typeof VolunteersRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/host'
     | '/notifications'
     | '/products'
+    | '/prompt-tool'
     | '/settings'
     | '/stays'
     | '/volunteers'
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/host'
     | '/notifications'
     | '/products'
+    | '/prompt-tool'
     | '/settings'
     | '/stays'
     | '/volunteers'
@@ -256,6 +267,7 @@ export interface FileRouteTypes {
     | '/host'
     | '/notifications'
     | '/products'
+    | '/prompt-tool'
     | '/settings'
     | '/stays'
     | '/volunteers'
@@ -279,6 +291,7 @@ export interface RootRouteChildren {
   HostRoute: typeof HostRoute
   NotificationsRoute: typeof NotificationsRoute
   ProductsRoute: typeof ProductsRoute
+  PromptToolRoute: typeof PromptToolRoute
   SettingsRoute: typeof SettingsRoute
   StaysRoute: typeof StaysRoute
   VolunteersRoute: typeof VolunteersRoute
@@ -369,6 +382,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prompt-tool': {
+      id: '/prompt-tool'
+      path: '/prompt-tool'
+      fullPath: '/prompt-tool'
+      preLoaderRoute: typeof PromptToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -447,6 +467,7 @@ const rootRouteChildren: RootRouteChildren = {
   HostRoute: HostRoute,
   NotificationsRoute: NotificationsRoute,
   ProductsRoute: ProductsRoute,
+  PromptToolRoute: PromptToolRoute,
   SettingsRoute: SettingsRoute,
   StaysRoute: StaysRoute,
   VolunteersRoute: VolunteersRoute,

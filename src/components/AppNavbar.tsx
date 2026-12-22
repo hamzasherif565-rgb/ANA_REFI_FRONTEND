@@ -22,6 +22,7 @@ import {
   Shield,
   HandHeart,
   Settings,
+  WandSparkles,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ function useNavItems() {
     { to: "/competitions", label: t("nav.competitions"), Icon: Trophy },
     { to: "/community", label: t("nav.community"), Icon: Users },
     { to: "/volunteers", label: t("nav.volunteers"), Icon: HandHeart },
+    { to: "/prompt-tool", label: "AI Prompt", Icon: WandSparkles },
   ] as const;
 }
 
