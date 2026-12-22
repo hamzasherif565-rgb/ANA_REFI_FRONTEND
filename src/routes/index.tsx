@@ -4,6 +4,7 @@ import { useI18n } from "@/lib/i18n";
 import { FeaturedSection } from "@/components/FeaturedSection";
 import { ContactSection } from "@/components/ContactSection";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
+import { PromptGeneratorSection } from "@/components/PromptGeneratorSection";
 import {
   StatsStrip,
   DestinationsSection,
@@ -90,6 +91,8 @@ function HomePage() {
       </section>
 
       <FeaturedSection />
+
+      <PromptGeneratorSection />
 
       <DestinationsSection />
 
