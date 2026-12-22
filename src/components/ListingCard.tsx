@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import type { Listing } from "@/lib/listings";
+import { ListingImage } from "./ListingImage";
 
 export function ListingCard({
   l,
@@ -32,20 +33,7 @@ export function ListingCard({
         params={{ id: l.id }}
         className="relative block aspect-[4/3] overflow-hidden bg-muted"
       >
-        <img
-          src={l.image}
-          alt={title}
-          loading="lazy"
-          decoding="async"
-          width={800}
-          height={600}
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src =
-              "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
-          }}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        <ListingImage src={l.image} alt={title} />
       </Link>
       <div className="relative -mt-9 flex justify-between px-3">
         <button

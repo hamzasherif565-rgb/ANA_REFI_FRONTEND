@@ -5,6 +5,7 @@ import type { Tables } from "@/integrations/api/types";
 import { useI18n } from "@/lib/i18n";
 import { listingImageUrls } from "@/lib/listings";
 import { Star, MapPin, Sparkles } from "lucide-react";
+import { ListingImage } from "./ListingImage";
 
 export function FeaturedSection() {
   const { locale, t } = useI18n();
@@ -38,9 +39,7 @@ export function FeaturedSection() {
       <div className="grid gap-6 md:grid-cols-3">
         {items.map((l) => {
           const title = locale === "en" ? (l.title_en ?? l.title) : l.title;
-          const image =
-            listingImageUrls(l)[0] ??
-            "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
+          const image = listingImageUrls(l)[0];
           return (
             <Link
               key={l.id}
@@ -49,17 +48,7 @@ export function FeaturedSection() {
               className="group overflow-hidden rounded-3xl border border-border bg-card shadow-elevated transition-transform hover:-translate-y-1"
             >
               <div className="relative aspect-[4/3] overflow-hidden">
-                <img
-                  src={image}
-                  alt={title}
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src =
-                      "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
-                  }}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
+                <ListingImage src={image} alt={title} />
                 <span className="absolute top-3 start-3 inline-flex items-center gap-1 rounded-full bg-warning/90 px-2.5 py-1 text-xs font-bold text-white shadow-soft">
                   <Star className="h-3 w-3 fill-current" /> {locale === "ar" ? "مميز" : "Featured"}
                 </span>

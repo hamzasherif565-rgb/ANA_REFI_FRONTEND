@@ -22,8 +22,6 @@ export type Listing = {
   tags: string[];
 };
 
-const FALLBACK_IMAGE = "https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg";
-
 export function listingImageUrls(row: {
   images?: string[] | null;
   image_urls?: string[] | null;
@@ -57,7 +55,7 @@ export function mapListingRow(r: ListingApiRow): Listing {
     location_en: r.location ?? "",
     price: Number(r.price),
     unit: kind === "stay" ? "night" : kind === "experience" ? "person" : "item",
-    image: listingImageUrls(r)[0] ?? FALLBACK_IMAGE,
+    image: listingImageUrls(r)[0] ?? "",
     rating: r.average_rating == null ? null : Number(r.average_rating),
     tags: [],
   };

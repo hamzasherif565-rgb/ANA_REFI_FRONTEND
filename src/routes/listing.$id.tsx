@@ -27,6 +27,7 @@ import { qk } from "@/lib/queryKeys";
 import { LocationMap } from "@/components/LocationMap";
 import { UserAvatar } from "@/components/UserAvatar";
 import { listingImageUrls } from "@/lib/listings";
+import { ListingImage } from "@/components/ListingImage";
 
 export const Route = createFileRoute("/listing/$id")({
   head: () => ({
@@ -132,9 +133,7 @@ function DetailPage() {
   }
 
   const rowImages = listingImageUrls(row);
-  const images = rowImages.length
-    ? rowImages
-    : ["https://www.sfari.com/wp-content/uploads/2022/05/4-59-1024x683.jpg"];
+  const images = rowImages;
   const title = locale === "en" ? (row.title_en ?? row.title) : row.title;
   const description = row.description ?? "";
   const location = row.location ?? "";
@@ -154,7 +153,7 @@ function DetailPage() {
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-muted shadow-card">
-            <img src={images[idx]} alt={title} className="h-full w-full object-cover" />
+            <ListingImage src={images[idx]} alt={title} />
             {images.length > 1 && (
               <>
                 <button
