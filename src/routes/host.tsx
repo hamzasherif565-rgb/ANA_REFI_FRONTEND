@@ -53,6 +53,15 @@ export const Route = createFileRoute("/host")({
 type Kind = "stay" | "experience" | "product" | "competition";
 type Tab = "overview" | "stay" | "experience" | "product" | "competition" | "bookings";
 
+function localDateKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function bookingDateKey(date: string | null | undefined): string {
+  // Booking dates are calendar dates, even when older APIs serialize them as ISO timestamps.
+  return date?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] ?? "";
+}
+
 const KIND_ICONS = {
   stay: Bed,
   experience: Sparkles,
@@ -69,9 +78,7 @@ function HostPage() {
   const [tab, setTab] = useState<Tab>("overview");
   const [editing, setEditing] = useState<{ kind: Kind; row?: Tables<"listings"> } | null>(null);
   const [editingComp, setEditingComp] = useState<{ row?: Tables<"competitions"> } | null>(null);
-  const [selectedBookingDate, setSelectedBookingDate] = useState(() =>
-    new Date().toISOString().slice(0, 10),
-  );
+  const [selectedBookingDate, setSelectedBookingDate] = useState(() => localDateKey(new Date()));
   const [calendarMonth, setCalendarMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
@@ -133,8 +140,7 @@ function HostPage() {
         .resource("bookings")
         .select("*")
         .eq("host_id", user!.id)
-        .order("created_at", { ascending: false })
-        .limit(100);
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
@@ -481,7 +487,10 @@ function HostPage() {
             month={calendarMonth}
             selected={selectedBookingDate}
             bookings={bookings}
-            onMonthChange={setCalendarMonth}
+            onMonthChange={(month) => {
+              setCalendarMonth(month);
+              setSelectedBookingDate(localDateKey(month));
+            }}
             onSelect={setSelectedBookingDate}
           />
           <div className="space-y-3">
@@ -496,14 +505,20 @@ function HostPage() {
                 )}
               </p>
             </div>
-            {bookings.filter((b) => b.booking_date === selectedBookingDate).length === 0 ? (
+            {bookings.filter((b) => bookingDateKey(b.booking_date) === selectedBookingDate).length === 0 ? (
               <div className="grid place-items-center rounded-2xl border border-dashed border-border p-10 text-sm text-muted-foreground">
                 {locale === "ar" ? "لا توجد حجوزات في هذا اليوم." : "No reservations on this date."}
               </div>
             ) : (
               bookings
-                .filter((b) => b.booking_date === selectedBookingDate)
+                .filter((b) => bookingDateKey(b.booking_date) === selectedBookingDate)
                 .map((b) => <BookingRow key={b.id} b={b} />)
+            )}
+            {bookings.some((b) => !b.booking_date) && (
+              <div className="space-y-3">
+                <h2 className="font-black">{locale === "ar" ? "حجوزات بدون تاريخ محدد" : "Bookings without a scheduled date"}</h2>
+                {bookings.filter((b) => !b.booking_date).map((b) => <BookingRow key={b.id} b={b} />)}
+              </div>
             )}
           </div>
         </div>
@@ -673,7 +688,7 @@ function BookingRow({ b }: { b: Tables<"bookings"> }) {
         <p className="font-bold text-foreground">{guest?.display_name ?? "Guest"}</p>
         <p className="text-xs text-muted-foreground">{guest?.phone ?? ""}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          {b.booking_date ?? "—"} · {b.guests} {locale === "ar" ? "شخص" : "guests"} · {b.item_type}
+          {bookingDateKey(b.booking_date) || "—"} · {b.guests} {locale === "ar" ? "شخص" : "guests"} · {b.item_type}
         </p>
       </div>
       <div className="flex items-center gap-3">
@@ -726,7 +741,8 @@ function BookingCalendar({
   const dateKey = (day: number) =>
     `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
   const counts = bookings.reduce<Record<string, number>>((acc, booking) => {
-    if (booking.booking_date) acc[booking.booking_date] = (acc[booking.booking_date] ?? 0) + 1;
+    const key = bookingDateKey(booking.booking_date);
+    if (key) acc[key] = (acc[key] ?? 0) + 1;
     return acc;
   }, {});
   const weekday =
