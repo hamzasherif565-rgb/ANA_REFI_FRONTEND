@@ -424,6 +424,14 @@ function HostPage() {
                   </p>
                 </div>
                 <div className="flex gap-2">
+                  {l.type === "product" && (
+                    <Link to="/feature/$listingId" params={{ listingId: l.id }} search={{ promotion: true }}>
+                      <Button size="sm" variant="outline" className="rounded-xl">
+                        <Sparkles className="me-1 h-4 w-4" />
+                        {locale === "ar" ? "باقات الترويج" : "Promotion packages"}
+                      </Button>
+                    </Link>
+                  )}
                   <Link to="/listing/$id" params={{ id: l.id }}>
                     <Button size="sm" variant="outline" className="rounded-xl">
                       View

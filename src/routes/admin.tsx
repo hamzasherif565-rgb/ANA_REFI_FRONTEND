@@ -485,6 +485,11 @@ function AdminPage() {
                     Paid {Number(r.amount).toLocaleString()} EGP · {r.payment_method} · payment{" "}
                     {r.payment_status} · {new Date(r.created_at).toLocaleDateString()}
                   </p>
+                  {r.package_code && (
+                    <p className="text-xs text-muted-foreground">
+                      Email promotion · {r.package_code} · {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][(r.send_day ?? 1) - 1]}
+                    </p>
+                  )}
                 </div>
                 {r.status === "pending" ? (
                   <div className="flex gap-2">

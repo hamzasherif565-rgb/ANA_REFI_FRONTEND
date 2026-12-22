@@ -9,11 +9,13 @@ import { toast } from "sonner";
 import { listingImageUrls } from "@/lib/listings";
 import { qk } from "@/lib/queryKeys";
 import { api } from "@/integrations/api/client";
+import { useState } from "react";
 
 export const Route = createFileRoute("/feature/$listingId")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { featureRequestId?: string; promotion?: boolean } => ({
     featureRequestId:
       typeof search.featureRequestId === "string" ? search.featureRequestId : undefined,
+    promotion: search.promotion === true || search.promotion === "true",
   }),
   head: () => ({
     meta: [
@@ -43,7 +45,9 @@ function FeaturePaymentPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { user, loading } = useCurrentUser();
-  const { featureRequestId } = Route.useSearch();
+  const { featureRequestId, promotion } = Route.useSearch();
+  const [packageCode, setPackageCode] = useState(promotion ? "weekly" : "");
+  const [sendDay, setSendDay] = useState(5);
   const {
     data: featurePrice,
     isLoading: priceLoading,
@@ -54,12 +58,14 @@ function FeaturePaymentPage() {
     queryKey: ["feature-request-price"],
     queryFn: () =>
       api
-        .get<{ data: { amount_egp: number; currency: string; checkout_available: boolean } }>(
+        .get<{ data: { amount_egp: number; currency: string; checkout_available: boolean; packages: Record<string, { weeks: number; price: number }> } }>(
           "/feature-requests/price",
         )
         .then((r) => r.data),
   });
-  const displayPrice = featurePrice?.amount_egp;
+  const days = ar
+    ? ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+    : ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
   const { data: listing, isLoading } = useQuery({
     queryKey: qk.listings.byId(listingId),
@@ -94,6 +100,8 @@ function FeaturePaymentPage() {
             attempt_status: string;
             attempt_expires_at?: string;
             amount_cents: number;
+            package_code?: string | null;
+            send_day?: number | null;
             requires_review: boolean;
             checkout_available: boolean;
           };
@@ -101,12 +109,24 @@ function FeaturePaymentPage() {
         .then((r) => r.data),
   });
 
+  const displayPrice = featureRequestId
+    ? (paymentStatus.data ? paymentStatus.data.amount_cents / 100 : undefined)
+    : packageCode ? featurePrice?.packages?.[packageCode]?.price : featurePrice?.amount_egp;
+  const summaryPackage = featureRequestId ? paymentStatus.data?.package_code : packageCode;
+  const summaryDay = featureRequestId ? paymentStatus.data?.send_day : sendDay;
+
   const pay = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error(ar ? "سجّل الدخول أولاً" : "Please sign in first");
       const featureRequest = featureRequestId
         ? { data: { id: featureRequestId } }
-        : await api.post<{ data: { id: string } }>("/feature-requests", { listing_id: listingId });
+        : await api.post<{ data: { id: string; payment_status?: string } }>("/feature-requests", {
+            listing_id: listingId,
+            ...(packageCode ? { package_code: packageCode, send_day: sendDay } : {}),
+          });
+      if ("payment_status" in featureRequest.data && featureRequest.data.payment_status === "paid") {
+        return `/feature/${listingId}?featureRequestId=${featureRequest.data.id}`;
+      }
       const intent = await api.post<{ data: { checkout_url: string } }>(
         `/feature-requests/${featureRequest.data.id}/payment-intentions`,
       );
@@ -168,12 +188,12 @@ function FeaturePaymentPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 pt-6 pb-24 sm:px-6 md:pb-10">
       <h1 className="flex items-center gap-2 text-2xl font-black text-foreground sm:text-3xl">
-        <Star className="h-6 w-6 text-warning" /> {ar ? "تمييز المنتج" : "Feature your product"}
+        <Star className="h-6 w-6 text-warning" /> {ar ? "ترويج المنتج" : "Promote your product"}
       </h1>
       <p className="text-sm text-muted-foreground">
         {ar
-          ? "ادفع لعرض منتجك ضمن أفضل 3 منتجات على الصفحة الرئيسية بعد موافقة الإدارة."
-          : "Pay to request a Top 3 slot on the home page. An admin reviews and approves your request."}
+          ? "اختر تمييز الصفحة الرئيسية أو باقة إرسال العروض للعملاء المهتمين بعد موافقة الإدارة."
+          : "Choose a home page feature or an email promotion package. Requests require admin approval."}
       </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -194,7 +214,9 @@ function FeaturePaymentPage() {
             <div className="flex items-center justify-between gap-3 py-1">
               <span className="text-muted-foreground">{ar ? "المدة" : "Placement"}</span>
               <span className="font-semibold text-foreground">
-                {ar ? "أفضل 3 — 30 يومًا" : "Top 3 — 30 days"}
+                {summaryPackage
+                  ? (ar ? `إرسال أسبوعي · ${days[(summaryDay ?? 1) - 1]}` : `Weekly email · ${days[(summaryDay ?? 1) - 1]}`)
+                  : (ar ? "أفضل 3 — 30 يومًا" : "Top 3 — 30 days")}
               </span>
             </div>
             <div className="my-2 h-px bg-border" />
@@ -233,6 +255,38 @@ function FeaturePaymentPage() {
         </aside>
 
         <section className="order-1 rounded-3xl border border-border bg-card p-5 shadow-elevated lg:order-2">
+          {!featureRequestId && (
+            <div className="mb-6 space-y-3">
+              <label className="block font-bold" htmlFor="promotion-package">
+                {ar ? "نوع الترويج" : "Promotion type"}
+              </label>
+              <select id="promotion-package" className="w-full rounded-xl border bg-background p-3"
+                value={packageCode} onChange={(event) => setPackageCode(event.target.value)}>
+                <option value="">{ar ? "تمييز الصفحة الرئيسية" : "Home page feature"}</option>
+                {Object.entries(featurePrice?.packages ?? {}).map(([code, pack]) => (
+                  <option key={code} value={code}>
+                    {code === "weekly" ? (ar ? "باقة أسبوعية" : "Weekly package") : (ar ? "باقة 4 أسابيع" : "4-week package")}
+                    {" · "}{pack.price} EGP
+                  </option>
+                ))}
+              </select>
+              {packageCode && (
+                <>
+                  <label className="block text-sm font-semibold" htmlFor="promotion-day">
+                    {ar ? "يوم الإرسال الأسبوعي بتوقيت القاهرة" : "Weekly send day, Cairo time"}
+                  </label>
+                  <select id="promotion-day" className="w-full rounded-xl border bg-background p-3"
+                    value={sendDay} onChange={(event) => setSendDay(Number(event.target.value))}>
+                    {days.map((day, index) => <option key={day} value={index + 1}>{day}</option>)}
+                  </select>
+                  <p className="text-sm text-muted-foreground">
+                    {ar ? "بعد موافقة الإدارة، يرسل الذكاء الاصطناعي عروض المنتج للعملاء المشتركين في فئته كل أسبوع طوال مدة الباقة."
+                      : "After approval, AI emails your product weekly to customers opted into its category for the package duration."}
+                  </p>
+                </>
+              )}
+            </div>
+          )}
           <h2 className="text-lg font-black">{ar ? "طريقة الدفع" : "Payment method"}</h2>
           <p className="mt-4 rounded-2xl border border-dashed border-border bg-muted/40 p-4 text-sm text-muted-foreground">
             {paymentStatus.data?.attempt_status === "pending"

@@ -235,6 +235,8 @@ export type ApiDatabase = {
       };
       feature_requests: {
         Row: {
+          package_code?: string | null;
+          send_day?: number | null;
           admin_note: string | null;
           amount: number;
           created_at: string;

@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { PromotionPreferences } from "@/components/PromotionPreferences";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -141,6 +142,7 @@ function SettingsPage() {
           : "Update your profile, language and appearance."}
       </p>
 
+      {user && <PromotionPreferences userId={user.id} />}
       <form onSubmit={save} className="mt-6 space-y-4">
         <section className="rounded-3xl border border-border bg-card p-6 shadow-card">
           <h2 className="flex items-center gap-2 text-lg font-black text-foreground">
