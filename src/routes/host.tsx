@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUploader } from "@/components/ImageUploader";
+import { ProductPromptButton } from "@/components/ProductPromptButton";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
@@ -1042,6 +1043,10 @@ function ListingFormModal({
               maxLength={1000}
             />
           </div>
+          {kind === "product" && (
+            <ProductPromptButton title={title} titleEn={titleEn} description={description}
+              category={category} location={location} />
+          )}
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label>{locale === "ar" ? "السعر (جنيه)" : "Price (EGP)"}</Label>
