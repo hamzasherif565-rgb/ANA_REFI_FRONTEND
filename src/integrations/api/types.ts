@@ -22,6 +22,8 @@ export type ApiDatabase = {
     Tables: {
       bookings: {
         Row: {
+          qr_token?: string | null;
+          verified_at?: string | null;
           amount: number;
           booking_date: string | null;
           created_at: string;

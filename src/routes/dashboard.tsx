@@ -21,6 +21,7 @@ import type { Tables } from "@/integrations/api/types";
 import { toast } from "sonner";
 import { qk } from "@/lib/queryKeys";
 import { VolunteerRequestsPanel } from "@/components/volunteers/VolunteerRequestsPanel";
+import { BookingQr } from "@/components/BookingQr";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -257,6 +258,9 @@ function DashboardPage() {
                           {locale === "ar" ? "إتمام الدفع" : "Complete payment"}
                         </Button>
                       </Link>
+                    )}
+                    {b.status === "confirmed" && b.qr_token && (
+                      <BookingQr token={b.qr_token} verified={!!b.verified_at} />
                     )}
                   </div>
                 </li>

@@ -30,6 +30,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import type { Tables } from "@/integrations/api/types";
+import { BookingQrScanner } from "@/components/BookingQr";
 import { qk } from "@/lib/queryKeys";
 import { SignOutButton } from "@/components/SignOutButton";
 import { listingImageUrls } from "@/lib/listings";
@@ -473,6 +474,8 @@ function HostPage() {
       )}
 
       {tab === "bookings" && (
+        <>
+        <div className="mt-6"><BookingQrScanner /></div>
         <div className="mt-6 grid gap-6 lg:grid-cols-[320px_1fr]">
           <BookingCalendar
             month={calendarMonth}
@@ -504,6 +507,7 @@ function HostPage() {
             )}
           </div>
         </div>
+        </>
       )}
 
       {tab === "competition" && (
